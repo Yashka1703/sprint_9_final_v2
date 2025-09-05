@@ -13,9 +13,11 @@ const (
 )
 
 // generateRandomElements generates random elements.
-func generateRandomElements(size int) ([]int, error) {
+func generateRandomElements(size int) []int {
 	if size <= 0 {
-		return nil, fmt.Errorf("wrong slice size: %v", size)
+		err := fmt.Errorf("wrong slice size: %v", size)
+		fmt.Println(err)
+		return nil
 	}
 
 	randMap := make([]int, size)
@@ -24,16 +26,15 @@ func generateRandomElements(size int) ([]int, error) {
 	for i := range randMap {
 		randMap[i] = rand.Int()
 	}
-	if len(randMap) != size {
-		return nil, fmt.Errorf("wrong slice size: %v", size)
-	}
-	return randMap, nil
+	return randMap
 }
 
 // maximum returns the maximum number of elements.
-func maximum(data []int) (int, error) {
+func maximum(data []int) int {
 	if len(data) == 0 {
-		return 0, fmt.Errorf("slice is empty")
+		err := fmt.Errorf("slice is empty")
+		fmt.Println(err)
+		return 0
 	}
 
 	maxInt := data[0]
@@ -43,7 +44,7 @@ func maximum(data []int) (int, error) {
 			maxInt = p
 		}
 	}
-	return maxInt, nil
+	return maxInt
 }
 
 // maxChunks returns the maximum number of elements in a chunks.
@@ -67,26 +68,26 @@ func maxChunks(data []int) int {
 
 		wg.Add(1)
 
-		go func(start, end int, i int) {
+		go func(chunk []int, i int) {
 			defer wg.Done()
-			maxInChunk, _ := maximum(data[start:end])
+			maxInChunk := maximum(chunk)
 			res[i] = maxInChunk
-		}(start, end, i)
+		}(data[start:end], i)
 	}
 
 	wg.Wait()
 
-	maxInChunks, _ := maximum(res)
+	maxInChunks := maximum(res)
 	return maxInChunks
 }
 
 func main() {
-	fmt.Printf("Генерируем %d целых чисел\n\n", SIZE)
-	nums, _ := generateRandomElements(SIZE)
+	fmt.Printf("Генерируем целые числа\n\n")
+	nums := generateRandomElements(SIZE)
 
 	fmt.Println("Ищем максимальное значение в один поток")
 	start := time.Now()
-	max, _ := maximum(nums)
+	max := maximum(nums)
 	elapsed := time.Since(start).Milliseconds()
 	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n\n", max, elapsed)
 
