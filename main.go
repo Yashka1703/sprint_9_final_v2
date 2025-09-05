@@ -59,6 +59,7 @@ func maxChunks(data []int) int {
 	var wg sync.WaitGroup
 
 	for i := 0; i < CHUNKS; i++ {
+
 		start := i * sizeChunk
 		end := start + sizeChunk
 
